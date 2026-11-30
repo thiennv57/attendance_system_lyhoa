@@ -316,6 +316,44 @@ body {
     filter: brightness(0.98);
 }
 
+/* Bang hoc phi: thu gon chieu cao dong de hien thi duoc nhieu ban ghi hon */
+.tuition-table {
+    font-size: 0.875rem;
+}
+
+.tuition-table th,
+.tuition-table td {
+    padding: 0.2rem 0.4rem;
+    line-height: 1.2;
+    vertical-align: middle;
+    white-space: nowrap;
+}
+
+.tuition-table td .btn,
+.tuition-table td .btn-sm {
+    padding: 0.05rem 0.4rem;
+    font-size: 0.78rem;
+    line-height: 1.3;
+}
+
+.tuition-table .tuition-checkbox {
+    width: 1rem;
+    height: 1rem;
+    margin: 0;
+    vertical-align: middle;
+}
+
+.tuition-summary {
+    margin-top: 8px;
+    margin-bottom: 8px;
+    padding: 6px 10px;
+}
+
+.tuition-summary p {
+    margin-bottom: 2px;
+    font-size: 1em;
+}
+
 .test-management__exam-link {
     display: inline-block;
     color: inherit;

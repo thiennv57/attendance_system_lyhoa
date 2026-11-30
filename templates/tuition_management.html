@@ -62,7 +62,7 @@
         <div class="form-group mb-0">
             <label for="per_page_select" class="me-2">Số bản ghi mỗi trang:</label>
             <select name="per_page_select" id="per_page_select" class="form-control form-control-sm" onchange="window.location.href = '{{ url_for('tuition_management', page=1, search_query=search_query, month=month, year=year, grade_filter=grade_filter, payment_status=payment_status) }}&per_page=' + this.value;">
-                {% for num in [10, 25, 50, 100] %}
+                {% for num in [10, 25, 50, 100, 200] %}
                     <option value="{{ num }}" {% if num == per_page %}selected{% endif %}>{{ num }}</option>
                 {% endfor %}
             </select>
@@ -79,7 +79,7 @@
                 <form action="{{ url_for('bulk_update_tuition_status') }}" method="POST">
                     <input type="hidden" name="return_to" value="{{ current_url }}">
                     <div class="table-responsive">
-                        <table class="table table-bordered" id="dataTable" width="100%" cellspacing="0">
+                        <table class="table table-bordered table-sm table-hover tuition-table" id="dataTable" width="100%" cellspacing="0">
                             <thead>
                                 <tr>
                                     <th>ID Học sinh</th>
