@@ -367,17 +367,24 @@ login_manager.login_view = 'login'
 def load_user(user_id):
     return db.session.get(User, int(user_id))
 
+def redirect_home():
+    """Màn hình đầu tiên sau khi vào trang: Điểm danh (vai trò khác không có quyền thì về trang chủ)."""
+    if current_user.role in ['admin', 'giaovien']:
+        return redirect(url_for('take_attendance'))
+    return redirect(url_for('dashboard'))
+
+
 # Main routes
 @app.route('/')
 def index():
     if current_user.is_authenticated:
-        return redirect(url_for('dashboard'))
+        return redirect_home()
     return redirect(url_for('student_lookup'))
 
 @app.route('/login', methods=['GET', 'POST'])
 def login():
     if current_user.is_authenticated:
-        return redirect(url_for('dashboard'))
+        return redirect_home()
 
     if request.method == 'POST':
         username = request.form['username']
@@ -387,7 +394,7 @@ def login():
         if user and check_password_hash(user.password, password):
             remember = request.form.get('remember') == 'on'
             login_user(user, remember=remember)
-            return redirect(url_for('dashboard'))
+            return redirect_home()
         flash('Invalid username or password', 'danger')
     return render_template('login.html')
 
@@ -1400,7 +1407,7 @@ def take_attendance():
         iso_day = attendance_date_obj.isoweekday()
         day_of_week_for_schedule = day_map.get(iso_day)
 
-        students_on_schedule = []
+        scheduled_students_for_day = []  # Chủ nhật không có lịch học
         if day_of_week_for_schedule:
             scheduled_students_for_day = db.session.query(Student).join(Schedule).filter(Schedule.day_of_week == day_of_week_for_schedule).filter(Schedule.time_slot == time_slot).all()
             scheduled_student_ids = [s.id for s in scheduled_students_for_day]
@@ -1575,6 +1582,7 @@ def take_attendance():
     return render_template('take_attendance.html',
                          date=selected_date,
                          selected_slot=selected_slot,
+                         slot_options=[TIME_SLOT_1, TIME_SLOT_2],
                          students=students_to_display,
                          search_results=search_results,
                          existing_attendance=existing_attendance_map,
@@ -1600,9 +1608,12 @@ def api_search_students():
     if not q:
         return jsonify([])
 
-    normalized_q = remove_diacritics(q).lower()
+    def fold(text):  # remove_diacritics không đổi đ thành d
+        return ' '.join(remove_diacritics(text).replace('đ', 'd').split())
+
+    normalized_q = fold(q)
     all_students = db.session.query(Student).all()
-    matched = [s for s in all_students if normalized_q in remove_diacritics(s.name).lower()
+    matched = [s for s in all_students if (normalized_q and normalized_q in fold(s.name))
                or (s.excel_student_id and q.lower() in s.excel_student_id.lower())]
 
     # Lấy danh sách id đã có record trong ca này
@@ -1620,7 +1631,6 @@ def api_search_students():
             'id': s.id,
             'name': s.name,
             'grade': s.grade or '',
-            'excel_id': s.excel_student_id or '',
             'already_added': s.id in already_ids,
         }
         for s in matched[:30]
